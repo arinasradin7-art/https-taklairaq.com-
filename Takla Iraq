@@ -1,0 +1,555 @@
+NEXT_PUBLIC_WHATSAPP_NUMBER=9647700000000
+NEXT_PUBLIC_CONTACT_EMAIL=info@taklairaq.com
+CONTACT_TO_EMAIL=info@taklairaq.com
+RESEND_API_KEY=
+CONTACT_FROM_EMAIL=Takla Website <onboarding@resend.dev>
+
+node_modules
+.next
+out
+.env
+.env.local
+.env.*.local
+.DS_Store
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+import { Resend } from 'resend';
+import { NextResponse } from 'next/server';
+
+const resendKey = process.env.RESEND_API_KEY;
+const resend = resendKey ? new Resend(resendKey) : null;
+
+export async function POST(request: Request) {
+  try {
+    const body = await request.json();
+    const { name, company, email, phone, category, message } = body as Record<string, string>;
+
+    if (!name || !email || !message) {
+      return NextResponse.json({ error: 'Name, email, and message are required.' }, { status: 400 });
+    }
+
+    const to = process.env.CONTACT_TO_EMAIL || process.env.NEXT_PUBLIC_CONTACT_EMAIL || 'info@taklairaq.com';
+    const from = process.env.CONTACT_FROM_EMAIL || 'Takla Website <onboarding@resend.dev>';
+
+    if (resend) {
+      await resend.emails.send({
+        from,
+        to,
+        subject: `New Takla website inquiry from ${name}`,
+        replyTo: email,
+        text: [
+          `Name: ${name}`,
+          `Company: ${company || '-'}`,
+          `Email: ${email}`,
+          `Phone: ${phone || '-'}`,
+          `Category: ${category || '-'}`,
+          '',
+          'Message:',
+          message,
+        ].join('\n'),
+      });
+
+      return NextResponse.json({ message: 'Inquiry sent successfully.' });
+    }
+
+    console.log('CONTACT FORM SUBMISSION', { name, company, email, phone, category, message, to });
+    return NextResponse.json({
+      message:
+        'Form received. Add RESEND_API_KEY and CONTACT_TO_EMAIL in Vercel to send emails from production.',
+    });
+  } catch (error) {
+    console.error(error);
+    return NextResponse.json({ error: 'Could not send inquiry.' }, { status: 500 });
+  }
+}
+
+:root {
+  --bg: #ffffff;
+  --text: #0f172a;
+  --muted: #475569;
+  --red: #b91c1c;
+  --red-dark: #991b1b;
+  --dark: #020617;
+  --card: #f8fafc;
+  --border: #e2e8f0;
+  --green: #16a34a;
+  --amber: #fbbf24;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  font-family: Arial, Helvetica, sans-serif;
+  color: var(--text);
+  background: var(--bg);
+}
+a { color: inherit; text-decoration: none; }
+img { max-width: 100%; height: auto; }
+.container { width: min(1120px, calc(100% - 32px)); margin: 0 auto; }
+.site-header {
+  position: sticky; top: 0; z-index: 40;
+  background: rgba(255,255,255,0.92);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--border);
+}
+.nav-row { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 14px 0; }
+.brand-wrap { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.brand-logo { width: auto; height: 48px; object-fit: contain; }
+.brand-tag { font-size: 12px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); }
+.nav-links { display: flex; gap: 24px; font-weight: 700; color: #334155; }
+.hero {
+  background: radial-gradient(circle at top right, rgba(185, 28, 28, 0.18), transparent 28%),
+              radial-gradient(circle at left, rgba(251, 191, 36, 0.14), transparent 28%),
+              var(--dark);
+  color: white;
+  padding: 72px 0;
+}
+.hero-grid, .contact-grid, .lead-grid { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 36px; align-items: start; }
+.eyebrow { font-size: 12px; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; color: var(--amber); }
+.eyebrow.red { color: var(--red); }
+.eyebrow.light { color: var(--amber); }
+.hero h1, .section h2 { margin: 12px 0 0; line-height: 1.08; }
+.hero h1 { font-size: clamp(38px, 5vw, 62px); max-width: 12ch; }
+.hero-copy, .section-head p, .contact-grid p { font-size: 18px; line-height: 1.8; color: #cbd5e1; }
+.section-head p { color: var(--muted); }
+.hero-actions { display: flex; flex-wrap: wrap; gap: 14px; margin: 28px 0; }
+.btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  padding: 14px 20px; border-radius: 16px; font-weight: 700; border: 1px solid transparent;
+}
+.btn-primary { background: var(--red); color: white; }
+.btn-primary:hover { background: var(--red-dark); }
+.btn-secondary { background: rgba(255,255,255,0.06); color: white; border-color: rgba(255,255,255,0.16); }
+.stats-grid, .panel-grid, .keyword-grid, .card-grid, .trust-grid, .lead-badges {
+  display: grid; gap: 16px;
+}
+.stats-grid { grid-template-columns: repeat(4, 1fr); margin-top: 24px; }
+.stat-card, .mini-card, .trust-card, .lead-badge, .keyword-chip {
+  border-radius: 20px; padding: 18px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.08);
+}
+.stat-card strong { display: block; font-size: 24px; }
+.stat-card span { color: #cbd5e1; font-size: 14px; }
+.hero-panel { border: 1px solid rgba(255,255,255,0.1); background: rgba(255,255,255,0.05); border-radius: 32px; padding: 24px; }
+.panel-grid { grid-template-columns: repeat(2, 1fr); }
+.mini-card { min-height: 110px; display: flex; align-items: end; font-weight: 700; }
+.highlight-box { margin-top: 16px; border-radius: 24px; background: linear-gradient(90deg, rgba(185,28,28,0.2), rgba(251,191,36,0.18)); padding: 24px; }
+.highlight-box h2 { font-size: 28px; margin: 8px 0 16px; }
+.keyword-grid { grid-template-columns: repeat(2, 1fr); }
+.keyword-chip { color: #e2e8f0; background: rgba(255,255,255,0.06); }
+.section { padding: 72px 0; }
+.section.dark { background: var(--dark); color: white; }
+.section.accent { background: linear-gradient(90deg, #fef2f2, white); }
+.section-head { max-width: 780px; margin-bottom: 28px; }
+.section-head.split { display: grid; grid-template-columns: 1fr 320px; gap: 20px; max-width: none; align-items: end; }
+.section h2 { font-size: clamp(30px, 4vw, 44px); }
+.search-input, .contact-form input, .contact-form textarea {
+  width: 100%; border: 1px solid var(--border); border-radius: 16px; padding: 14px 16px; font: inherit;
+}
+.card-grid.three-up { grid-template-columns: repeat(3, 1fr); }
+.card {
+  background: white; border: 1px solid var(--border); border-radius: 28px; padding: 24px;
+  box-shadow: 0 12px 40px rgba(15, 23, 42, 0.05);
+}
+.dark .trust-grid { grid-template-columns: repeat(3, 1fr); }
+.trust-card { color: #e2e8f0; }
+.chip-list { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+.chip, .lead-badge {
+  display: inline-flex; align-items: center; justify-content: center; background: #f1f5f9; border: 1px solid var(--border); color: #334155;
+  padding: 10px 12px; border-radius: 999px; font-size: 13px; font-weight: 700;
+}
+.inline-link { display: inline-block; margin-top: 10px; color: var(--red); font-weight: 700; }
+.lead-badges { grid-template-columns: repeat(2, 1fr); }
+.contact-list { display: grid; gap: 14px; margin-top: 24px; }
+.contact-list a, .contact-list span { color: #e2e8f0; }
+.contact-form {
+  background: white; color: var(--text); border-radius: 32px; padding: 24px; display: grid; gap: 14px;
+}
+.form-status { margin: 0; font-weight: 700; }
+.form-status.success { color: #15803d; }
+.form-status.error { color: #b91c1c; }
+.form-status.loading { color: #334155; }
+.whatsapp {
+  position: fixed; right: 24px; bottom: 24px; z-index: 60; background: var(--green); color: white;
+  padding: 14px 18px; border-radius: 999px; font-weight: 700; box-shadow: 0 18px 40px rgba(0,0,0,0.2);
+}
+
+@media (max-width: 920px) {
+  .hero-grid, .contact-grid, .lead-grid, .section-head.split, .dark .trust-grid, .card-grid.three-up, .stats-grid, .keyword-grid {
+    grid-template-columns: 1fr;
+  }
+  .panel-grid { grid-template-columns: 1fr 1fr; }
+  .nav-row { flex-direction: column; align-items: flex-start; }
+  .nav-links { flex-wrap: wrap; gap: 12px 18px; }
+}
+
+@media (max-width: 640px) {
+  .hero { padding: 48px 0; }
+  .section { padding: 56px 0; }
+  .panel-grid { grid-template-columns: 1fr; }
+  .brand-logo { height: 40px; }
+  .whatsapp { right: 16px; bottom: 16px; }
+}
+
+import './globals.css';
+import type { Metadata } from 'next';
+
+export const metadata: Metadata = {
+  title: 'Takla Trading | Industrial Equipment in Iraq',
+  description:
+    'Takla Trading supplies generators, compressors, welding equipment, pressure washers, pumps, and industrial solutions across Iraq.',
+};
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="en">
+      <body>{children}</body>
+    </html>
+  );
+}
+
+'use client';
+
+import Image from 'next/image';
+import { useMemo, useState } from 'react';
+
+type FormState = {
+  name: string;
+  company: string;
+  email: string;
+  phone: string;
+  category: string;
+  message: string;
+};
+
+const categories = [
+  {
+    title: 'Power Generators',
+    description: 'Diesel and gasoline generator solutions for industrial, commercial, and project use.',
+    items: ['Big Diesel Generators', 'Open Type Generators', 'Gasoline Generators', 'Perkins Generators'],
+  },
+  {
+    title: 'Industrial Equipment',
+    description: 'Workshop and factory-ready equipment selected for reliability, uptime, and performance.',
+    items: ['Air Compressors', 'Electric Motors', 'Steel Cutting Machines', 'Site Equipment'],
+  },
+  {
+    title: 'Welding Solutions',
+    description: 'Dependable welding and fabrication systems for contractors, workshops, and industrial teams.',
+    items: ['Welding Machines', 'Battery Chargers', 'Diesel Welders', 'Accessories'],
+  },
+  {
+    title: 'Cleaning Systems',
+    description: 'Professional pressure washer systems and cleaning equipment for demanding environments.',
+    items: ['Pressure Washers', 'High Pressure Pumps', 'Cleaning Accessories', 'Service Solutions'],
+  },
+  {
+    title: 'Agricultural Equipment',
+    description: 'Practical field equipment for pumping, maintenance, and agricultural operations.',
+    items: ['Water Pumps', 'Sprayers', 'Chain Saws', 'Brush Cutters'],
+  },
+  {
+    title: 'Portable & Site Equipment',
+    description: 'Flexible tools and support systems for mobile service teams and job sites across Iraq.',
+    items: ['Portable Generators', 'Support Equipment', 'Tools', 'Accessories'],
+  },
+];
+
+const branches = [
+  {
+    city: 'Erbil',
+    address: 'Makhmour Main Road – South Industrial Area',
+    email: 'tarek.takla@taklairaq.com',
+  },
+  {
+    city: 'Duhok',
+    address: 'Barzan Road – Malta Khweri',
+    email: 'info@taklairaq.com',
+  },
+  {
+    city: 'Sulaymaniyah',
+    address: 'Branch presence highlighted on Takla product pages',
+    email: 'info@taklairaq.com',
+  },
+];
+
+const seoKeywords = [
+  'Generators Iraq',
+  'Perkins Generator Erbil',
+  'Industrial Equipment Iraq',
+  'Welding Machines Iraq',
+  'Compressors Kurdistan',
+  'Pressure Washers Iraq',
+];
+
+const whatsappNumber = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || '9647700000000';
+const contactEmail = process.env.NEXT_PUBLIC_CONTACT_EMAIL || 'info@taklairaq.com';
+
+export default function HomePage() {
+  const [query, setQuery] = useState('');
+  const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
+  const [statusMessage, setStatusMessage] = useState('');
+  const [form, setForm] = useState<FormState>({
+    name: '',
+    company: '',
+    email: '',
+    phone: '',
+    category: '',
+    message: '',
+  });
+
+  const filteredCategories = useMemo(() => {
+    if (!query.trim()) return categories;
+    const q = query.toLowerCase();
+    return categories.filter(
+      (category) =>
+        category.title.toLowerCase().includes(q) ||
+        category.description.toLowerCase().includes(q) ||
+        category.items.some((item) => item.toLowerCase().includes(q))
+    );
+  }, [query]);
+
+  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setStatus('loading');
+    setStatusMessage('Sending your inquiry...');
+
+    try {
+      const response = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(form),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || 'Could not send inquiry.');
+      }
+
+      setStatus('success');
+      setStatusMessage(data.message || 'Inquiry sent successfully.');
+      setForm({ name: '', company: '', email: '', phone: '', category: '', message: '' });
+    } catch (error) {
+      setStatus('error');
+      setStatusMessage(error instanceof Error ? error.message : 'Could not send inquiry.');
+    }
+  }
+
+  function updateField<K extends keyof FormState>(key: K, value: FormState[K]) {
+    setForm((current) => ({ ...current, [key]: value }));
+  }
+
+  return (
+    <main>
+      <a
+        className="whatsapp"
+        href={`https://wa.me/${whatsappNumber}`}
+        target="_blank"
+        rel="noreferrer"
+      >
+        WhatsApp Us
+      </a>
+
+      <header className="site-header">
+        <div className="container nav-row">
+          <div className="brand-wrap">
+            <Image src="/takla-logo.jpg" alt="Takla Trading logo" width={220} height={72} priority className="brand-logo" />
+            <span className="brand-tag">Trusted Equipment Supplier in Iraq</span>
+          </div>
+          <nav className="nav-links">
+            <a href="#categories">Categories</a>
+            <a href="#about">About</a>
+            <a href="#branches">Branches</a>
+            <a href="#contact">Contact</a>
+          </nav>
+        </div>
+      </header>
+
+      <section className="hero">
+        <div className="container hero-grid">
+          <div>
+            <p className="eyebrow">Industrial equipment • power solutions • project supply</p>
+            <h1>Premium equipment supply for Iraq’s industrial, project, and agricultural markets.</h1>
+            <p className="hero-copy">
+              Takla Trading presents generators, compressors, welding equipment, pressure washers, pumps,
+              and site-ready machinery through a stronger digital presence built for serious buyers.
+            </p>
+            <div className="hero-actions">
+              <a className="btn btn-primary" href="#contact">Get a Quote</a>
+              <a className="btn btn-secondary" href={`https://wa.me/${whatsappNumber}`} target="_blank" rel="noreferrer">Talk on WhatsApp</a>
+            </div>
+            <div className="stats-grid">
+              <div className="stat-card"><strong>3</strong><span>Main Iraq branches</span></div>
+              <div className="stat-card"><strong>1000+</strong><span>Industrial products</span></div>
+              <div className="stat-card"><strong>B2B + Retail</strong><span>Supply model</span></div>
+              <div className="stat-card"><strong>Iraq-wide</strong><span>Market coverage</span></div>
+            </div>
+          </div>
+          <div className="hero-panel">
+            <div className="panel-grid">
+              <div className="mini-card">Iraq-focused branch visibility</div>
+              <div className="mini-card">Clear B2B product discovery</div>
+              <div className="mini-card">Premium industrial positioning</div>
+              <div className="mini-card">Faster quote-generation flow</div>
+            </div>
+            <div className="highlight-box">
+              <p className="eyebrow light">Search visibility</p>
+              <h2>Built to rank for high-value equipment searches in Iraq</h2>
+              <div className="keyword-grid">
+                {seoKeywords.map((keyword) => (
+                  <span key={keyword} className="keyword-chip">{keyword}</span>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="section" id="categories">
+        <div className="container">
+          <div className="section-head split">
+            <div>
+              <p className="eyebrow red">Product categories</p>
+              <h2>Buyers can find the right equipment faster</h2>
+              <p>
+                This structure gives Takla a clean, premium catalog experience centered on real industrial needs instead of crowded legacy navigation.
+              </p>
+            </div>
+            <input
+              className="search-input"
+              type="text"
+              placeholder="Search generators, compressors, pumps..."
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+            />
+          </div>
+
+          <div className="card-grid three-up">
+            {filteredCategories.map((category) => (
+              <article className="card" key={category.title}>
+                <h3>{category.title}</h3>
+                <p>{category.description}</p>
+                <div className="chip-list">
+                  {category.items.map((item) => (
+                    <span className="chip" key={item}>{item}</span>
+                  ))}
+                </div>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="section dark" id="about">
+        <div className="container">
+          <div className="section-head">
+            <p className="eyebrow light">About Takla</p>
+            <h2>A more authoritative story for a long-standing equipment supplier</h2>
+            <p>
+              Takla Trading can position itself as a leading supplier of generators, welding equipment,
+              compressors, pumps, cleaning systems, and related industrial tools for contractors,
+              workshops, commercial operations, and agricultural buyers across Iraq.
+            </p>
+          </div>
+          <div className="trust-grid">
+            {[
+              'Industrial and project equipment supply',
+              'Wholesale and retail capability',
+              'Multi-branch local market presence',
+              'Fast quotation response pathways',
+              'Broad equipment portfolio',
+              'Ready for Arabic + English growth',
+            ].map((item) => (
+              <div className="trust-card" key={item}>{item}</div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="section" id="branches">
+        <div className="container">
+          <div className="section-head">
+            <p className="eyebrow red">Our branches</p>
+            <h2>Put your Iraq presence front and center</h2>
+            <p>Branch visibility is one of Takla’s strongest trust signals. This layout makes locations easy to find and contact.</p>
+          </div>
+          <div className="card-grid three-up">
+            {branches.map((branch) => (
+              <article className="card" key={branch.city}>
+                <h3>{branch.city}</h3>
+                <p>{branch.address}</p>
+                <a className="inline-link" href={`mailto:${branch.email}`}>{branch.email}</a>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="section accent">
+        <div className="container lead-grid">
+          <div>
+            <p className="eyebrow red">Lead generation</p>
+            <h2>Turn visitors into serious buyers</h2>
+            <p>
+              This version prioritizes quote requests, WhatsApp conversations, repeat customer contact,
+              and faster navigation to product categories.
+            </p>
+          </div>
+          <div className="lead-badges">
+            {['Quote requests', 'WhatsApp inquiries', 'Branch-level contact', 'Distributor leads'].map((item) => (
+              <span className="lead-badge" key={item}>{item}</span>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="section dark" id="contact">
+        <div className="container contact-grid">
+          <div>
+            <p className="eyebrow light">Contact & quotes</p>
+            <h2>Make it easier for buyers to reach Takla fast</h2>
+            <p>
+              Use the real Takla phone numbers, WhatsApp details, and Arabic copy once finalized. This package is ready for Vercel deployment and future bilingual expansion.
+            </p>
+            <div className="contact-list">
+              <a href={`mailto:${contactEmail}`}>{contactEmail}</a>
+              <a href="mailto:tarek.takla@taklairaq.com">tarek.takla@taklairaq.com</a>
+              <span>Erbil – Makhmour Main Road, South Industrial Area</span>
+            </div>
+          </div>
+
+          <form className="contact-form" onSubmit={handleSubmit}>
+            <input value={form.name} onChange={(e) => updateField('name', e.target.value)} placeholder="Name" required />
+            <input value={form.company} onChange={(e) => updateField('company', e.target.value)} placeholder="Company" />
+            <input value={form.email} onChange={(e) => updateField('email', e.target.value)} type="email" placeholder="Email" required />
+            <input value={form.phone} onChange={(e) => updateField('phone', e.target.value)} placeholder="Phone / WhatsApp" />
+            <input value={form.category} onChange={(e) => updateField('category', e.target.value)} placeholder="Product category" />
+            <textarea value={form.message} onChange={(e) => updateField('message', e.target.value)} placeholder="Tell us what equipment you need" rows={6} required />
+            <button className="btn btn-primary" type="submit" disabled={status === 'loading'}>
+              {status === 'loading' ? 'Sending...' : 'Send inquiry'}
+            </button>
+            {status !== 'idle' ? <p className={`form-status ${status}`}>{statusMessage}</p> : null}
+          </form>
+        </div>
+      </section>
+    </main>
+  );
+}
+
+/// <reference types="next" />
+/// <reference types="next/image-types/global" />
+
+// This file is auto-generated by Next.js. Do not edit.
+
+/** @type {import('next').NextConfig} */
+const nextConfig = {
+  images: {
+    formats: ['image/avif', 'image/webp']
+  }
+};
+
+export default nextConfig;
